@@ -67,3 +67,28 @@ el.innerHTML=`<div class="t">${esc(c.title||'未命名')}</div><div class="meta"
 el.onclick=()=>{if(el.classList.contains('up'))openCard(c.id);else{st.querySelectorAll('.sc.up').forEach(x=>x.classList.remove('up'));el.classList.add('up')}};
 el.querySelector('.gobtn').onclick=e=>{e.stopPropagation();openCard(c.id)};
 st.appendChild(el)})}
+/* 段3 我的与编辑器 */
+function renderMe(){$('mname').textContent=S.profile.name||'Ming';$('msign').textContent=S.profile.sign||'';
+$('s1').textContent=S.cards.length;$('s2').textContent=S.folders.length;
+const w=Date.now()-6048e5;$('s3').textContent=S.cards.filter(c=>c.created>w).length;
+const m={};S.folders.forEach(f=>{m[f.type]=(m[f.type]||0)+S.cards.filter(c=>c.fid===f.id).length});
+$('mstat').innerHTML=Object.keys(m).map(k=>`<div class="tile"><b>${m[k]}</b><small>${esc(k)}</small></div>`).join('');
+const d=S.lastBackup?Math.floor((Date.now()-S.lastBackup)/864e5):-1;
+$('bk').textContent=d<0?'还没有备份过，点这里导出一份':d===0?'今天已备份，点这里再导出一份':`上次备份在 ${d} 天前，点这里导出`}
+function fillSel(v){const s=$('efd');s.innerHTML=S.folders.map(f=>`<option value="${f.id}">${esc(f.name)}</option>`).join('');s.value=v&&S.folders.some(f=>f.id===v)?v:S.folders[0].id}
+function showEdt(t,b){$('etitle').value=t||'';$('ebody').innerHTML=b||'';$('edt').classList.remove('hide')}
+function newCard(){if(!S.folders.length)return toast('先在主页建一个世界');cur.cid=null;fillSel(cur.fid);showEdt()}
+function openCard(id){const c=S.cards.find(x=>x.id===id);if(!c)return;cur.cid=id;fillSel(c.fid);showEdt(c.title,c.body)}
+function openDraft(){cur.cid=null;fillSel(S.draft.fid);showEdt(S.draft.title,S.draft.body)}
+function readEdt(){return{t:$('etitle').value.trim(),b:$('ebody').innerHTML.trim(),fid:$('efd').value}}
+// 返回时：已有卡片自动保存，新卡片存为草稿
+async function closeEdt(){const{t,b,fid}=readEdt(),T=t||'未命名';
+if(cur.cid){const c=S.cards.find(x=>x.id===cur.cid);if(c&&(c.title!==T||c.body!==b||c.fid!==fid)){Object.assign(c,{title:T,body:b,fid,updated:Date.now()});toast('已自动保存')}}
+else if(t||strip(b))S.draft={fid,title:t,body:b};
+$('edt').classList.add('hide');await save();refresh()}
+async function saveCard(){const{t,b,fid}=readEdt();if(!t&&!strip(b))return toast('还是空的');
+if(cur.cid)Object.assign(S.cards.find(x=>x.id===cur.cid),{title:t||'未命名',body:b,fid,updated:Date.now()});
+else{const c={id:uid(),fid,title:t||'未命名',body:b,created:Date.now(),updated:Date.now()};S.cards.push(c);cur.cid=c.id;S.draft=null}
+await save();$('edt').classList.add('hide');toast('已保存');refresh()}
+function refresh(){renderHome();if(!$('detail').classList.contains('hide')&&cur.fid)openFolder(cur.fid)}
+function cmd(c,v){document.execCommand(c,false,v??null);$('ebody').focus()}
