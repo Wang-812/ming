@@ -92,3 +92,34 @@ else{const c={id:uid(),fid,title:t||'未命名',body:b,created:Date.now(),update
 await save();$('edt').classList.add('hide');toast('已保存');refresh()}
 function refresh(){renderHome();if(!$('detail').classList.contains('hide')&&cur.fid)openFolder(cur.fid)}
 function cmd(c,v){document.execCommand(c,false,v??null);$('ebody').focus()}
+/* 段4 操作与启动 */
+async function newFolder(){const n=prompt('新世界的名字');if(!n||!n.trim())return;
+const t=prompt('类型（言情 / 校园 / 古风 / 西幻 / 星际 / 其他）','其他');
+S.folders.push({id:uid(),name:n.trim(),type:(t||'其他').trim(),created:Date.now()});await save();renderHome()}
+async function folderMenu(id){const f=S.folders.find(x=>x.id===id);
+const a=prompt(`「${f.name}」\n输入 1 改名，2 改类型，3 删除`);
+if(a==='1'){const n=prompt('新名字',f.name);if(n&&n.trim())f.name=n.trim()}
+else if(a==='2'){const t=prompt('新类型',f.type);if(t&&t.trim())f.type=t.trim()}
+else if(a==='3'){if(!confirm(`删除「${f.name}」和里面的 ${S.cards.filter(c=>c.fid===id).length} 张卡片？删除后无法恢复`))return;
+S.cards=S.cards.filter(c=>c.fid!==id);S.folders=S.folders.filter(x=>x.id!==id)}else return;
+await save();renderHome()}
+function openSearch(){const q=(prompt('搜索标题或正文')||'').trim().toLowerCase();if(!q)return;
+const r=S.cards.filter(c=>(c.title+' '+strip(c.body)).toLowerCase().includes(q));
+$('dname').textContent='搜索';$('dsub').textContent=`「${q}」· ${r.length} 个结果`;
+drawStack(r,'没有找到');go('detail');cur.fid=null}
+async function editProfile(){const n=prompt('名字',S.profile.name);if(n!==null)S.profile.name=n.trim()||'Ming';
+const g=prompt('签名',S.profile.sign);if(g!==null)S.profile.sign=g.trim();await save();renderMe()}
+function applyFont(){const f=S.settings.font==='serif';document.body.classList.toggle('serif',f);$('fontnow').textContent=f?'宋体':'跟随系统'}
+async function cycleFont(){S.settings.font=S.settings.font==='serif'?'sans':'serif';applyFont();await save()}
+function exportJSON(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:'application/json'}));
+a.download='ming-'+new Date().toISOString().slice(0,10)+'.json';document.body.appendChild(a);a.click();a.remove();
+S.lastBackup=Date.now();save();renderMe();toast('已导出，记得存到网盘')}
+function importJSON(el){const f=el.files[0];el.value='';if(!f)return;const r=new FileReader();
+r.onload=async()=>{try{const o=JSON.parse(r.result);if(!Array.isArray(o.folders)||!Array.isArray(o.cards))throw 0;
+if(!confirm('导入会覆盖现在的全部内容，继续？'))return;S=o;fix();await save();applyFont();renderHome();renderMe();toast('导入完成')}
+catch(e){toast('文件不对，导入失败')}};r.readAsText(f)}
+function fix(){S.settings=S.settings||{font:'sans'};S.profile=S.profile||{name:'Ming',sign:''}}
+document.addEventListener('click',e=>{if(!e.target.closest('.fd'))document.querySelectorAll('.fd.open').forEach(x=>x.classList.remove('open'))});
+document.querySelector('.tool').addEventListener('mousedown',e=>e.preventDefault());
+(async()=>{await DB.open();S=await DB.get('state');if(!S){S=blank();await save()}
+fix();applyFont();renderHome();go('home');if(!DB.d)toast('这个浏览器存不了数据，换 Chrome 试试')})();
