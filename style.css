@@ -66,3 +66,39 @@ h1{font-size:36px;font-weight:800;letter-spacing:-.6px;line-height:1.2}
 .tabs button.on svg{stroke-width:2.1}
 .plus{width:66px;height:66px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff}
 .plus svg{width:28px;height:28px}
+/* 段3 */
+.ava{width:66px;height:66px;border-radius:50%;background:linear-gradient(145deg,#efeff2,#dddde2);display:flex;align-items:center;justify-content:center;color:#9a9aa2}
+.ava svg{width:32px;height:32px;stroke-width:1.5}
+.st3{display:flex;background:var(--card);border-radius:22px;padding:20px 0}
+.st3 div{flex:1;text-align:center}
+.st3 div+div{border-left:1px solid var(--line)}
+.st3 b{display:block;font-size:26px;font-weight:800}
+.st3 small,.tile small{color:var(--ink2);font-size:13px}
+.banner{position:relative;overflow:hidden;display:flex;align-items:center;gap:14px;margin-top:14px;padding:18px 18px 18px 20px;border-radius:22px;color:#fff;background:linear-gradient(115deg,#141417,#2b2b32 60%,#17171b)}
+.banner:after{content:"";position:absolute;right:-40px;top:-70px;width:210px;height:210px;border-radius:50%;border:1px solid rgba(255,255,255,.12)}
+.banner .sp{width:26px;height:26px;color:#e9e4d6;fill:rgba(233,228,214,.25)}
+.banner div{flex:1}
+.banner b{font-size:16px}
+.banner small{display:block;color:#a9a9b2;font-size:13px;margin-top:3px}
+.rnd{width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.12);display:flex;align-items:center;justify-content:center}
+.rnd svg{width:18px;height:18px}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.tile{background:var(--card);border-radius:18px;padding:16px}
+.tile b{display:block;font-size:24px;font-weight:800}
+.list{background:var(--card);border-radius:22px;overflow:hidden}
+.li{display:flex;align-items:center;gap:14px;padding:17px 18px;font-size:16px}
+.li+.li{border-top:1px solid var(--line)}
+.li span{flex:1}
+.li i{font-style:normal;color:var(--ink3);font-size:14px}
+.edt{position:fixed;inset:0;z-index:80;display:flex;flex-direction:column;background:#fff;animation:fade .3s ease}
+.ebar{display:flex;align-items:center;gap:10px;padding:calc(env(safe-area-inset-top,0px) + 32px) 16px 8px}
+.ebar select{flex:1;text-align:center;font-size:14px;color:var(--ink2)}
+.ebtn{background:var(--ink);color:#fff;border-radius:22px;padding:10px 22px;font-size:15px}
+#etitle{width:100%;padding:14px 20px 6px;font-size:26px;font-weight:700}
+#ebody{flex:1;overflow-y:auto;outline:none;padding:6px 20px 24px;font-size:17px;line-height:1.85}
+#ebody:empty:before{content:"在这里写下你的角色……";color:var(--ink3)}
+.tool{display:flex;gap:8px;overflow-x:auto;padding:10px 14px calc(12px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line);background:#fafafb}
+.tool button{flex:none;min-width:42px;height:40px;padding:0 11px;border-radius:12px;background:#fff;border:1px solid var(--line);font-size:15px}
+.tool .c{min-width:30px;width:30px;height:30px;margin:5px 2px;padding:0;border-radius:50%}
+#toast{position:fixed;left:50%;bottom:112px;transform:translateX(-50%);z-index:99;padding:10px 18px;border-radius:20px;background:rgba(20,20,23,.9);color:#fff;font-size:14px;white-space:nowrap;opacity:0;transition:opacity .25s;pointer-events:none}
+#toast.show{opacity:1}
