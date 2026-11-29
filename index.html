@@ -37,3 +37,48 @@
 <h1 id="dname"></h1><p class="sub" id="dsub"></p>
 <div id="dstack" class="stack"></div>
 </main>
+<main id="me" class="page hide">
+<header class="top"><div class="ava"><svg><use href="#i-user"/></svg></div><button class="ico" onclick="document.querySelector('.list').scrollIntoView({behavior:'smooth'})" aria-label="设置"><svg><use href="#i-set"/></svg></button></header>
+<h1 id="mname">Ming</h1><p class="sub" id="msign"></p>
+<div class="st3"><div><b id="s1">0</b><small>角色卡</small></div><div><b id="s2">0</b><small>世界</small></div><div><b id="s3">0</b><small>本周新增</small></div></div>
+<div class="banner" onclick="exportJSON()"><svg class="sp"><use href="#i-star"/></svg><div><b>备份你的世界</b><small id="bk"></small></div><span class="rnd"><svg><use href="#i-arrow"/></svg></span></div>
+<div class="sec"><h2>分类</h2></div>
+<div id="mstat" class="tiles"></div>
+<div class="sec"><h2>设置与数据</h2></div>
+<div class="list">
+<div class="li" onclick="editProfile()"><svg><use href="#i-pen"/></svg><span>名字与签名</span><i>›</i></div>
+<div class="li" onclick="cycleFont()"><svg><use href="#i-font"/></svg><span>正文字体</span><i id="fontnow">跟随系统</i></div>
+<div class="li" onclick="exportJSON()"><svg><use href="#i-down"/></svg><span>导出备份</span><i>JSON</i></div>
+<div class="li" onclick="$('imp').click()"><svg><use href="#i-up"/></svg><span>导入备份</span><i>›</i></div>
+<div class="li"><svg><use href="#i-info"/></svg><span>版本</span><i>v0.2</i></div>
+</div>
+<input id="imp" type="file" accept=".json,application/json" hidden onchange="importJSON(this)">
+</main>
+<section id="edt" class="edt hide">
+<div class="ebar"><button class="ico" onclick="closeEdt()" aria-label="返回"><svg><use href="#i-back"/></svg></button><select id="efd" aria-label="所属世界"></select><button class="ebtn" onclick="saveCard()">保存</button></div>
+<input id="etitle" placeholder="标题" aria-label="标题">
+<div id="ebody" contenteditable="true" aria-label="正文"></div>
+<div class="tool">
+<button onclick="cmd('bold')"><b>B</b></button>
+<button onclick="cmd('fontSize','5')">大</button><button onclick="cmd('fontSize','3')">中</button><button onclick="cmd('fontSize','2')">小</button>
+<button onclick="cmd('insertUnorderedList')">• 列表</button>
+<button onclick="cmd('insertText','※')">※</button><button onclick="cmd('insertText','◆')">◆</button><button onclick="cmd('insertText','——')">——</button>
+<button class="c" style="background:#141417" onclick="cmd('foreColor','#141417')" aria-label="墨黑"></button>
+<button class="c" style="background:#8a8f98" onclick="cmd('foreColor','#8a8f98')" aria-label="银灰"></button>
+<button class="c" style="background:#9c6b4f" onclick="cmd('foreColor','#9c6b4f')" aria-label="赭石"></button>
+<button class="c" style="background:#4f6b9c" onclick="cmd('foreColor','#4f6b9c')" aria-label="雾蓝"></button>
+</div>
+</section>
+<nav class="tabwrap">
+<div class="tabs">
+<button data-p="home" class="on" onclick="go('home')"><svg><use href="#i-home"/></svg>主页</button>
+<button onclick="toast('关系网在下一版')"><svg><use href="#i-net"/></svg>关系网</button>
+<button onclick="toast('地图在之后的版本')"><svg><use href="#i-map"/></svg>地图</button>
+<button data-p="me" onclick="go('me')"><svg><use href="#i-user"/></svg>我的</button>
+</div>
+<button class="plus" onclick="newCard()" aria-label="新建角色卡"><svg><use href="#i-plus"/></svg></button>
+</nav>
+<div id="toast" role="status"></div>
+<script src="app.js?v=2"></script>
+</body>
+</html>
