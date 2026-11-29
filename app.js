@@ -144,3 +144,29 @@ el.innerHTML=`<div class="nb"><b>${pad(i+1)}</b><small>CARD_${pad(i+1)}</small><
 el.onclick=()=>{if(el.classList.contains('up'))openCard(c.id);else{st.querySelectorAll('.sc.up').forEach(x=>x.classList.remove('up'));el.classList.add('up')}};
 el.querySelector('.gobtn').onclick=e=>{e.stopPropagation();openCard(c.id)};
 st.appendChild(el)})}
+/* 段7 v0.5 主页，覆盖前面同名函数 */
+function shape(){document.querySelectorAll('.fd').forEach(el=>{const w=el.offsetWidth;if(!w)return;
+const b=fpath(w,164,Math.round(w*.34),14),f=fpath(w,128,Math.round(w*.48),14);
+el.querySelector('.bk').style.clipPath=`path("${b}")`;
+const fr=el.querySelector('.fr');fr.style.clipPath=`path("${f}")`;
+const s=fr.querySelector('.edge');s.setAttribute('viewBox',`0 0 ${w} 128`);s.firstChild.setAttribute('d',f)})}
+function renderHome(){const d=S.draft,has=d&&(d.title||strip(d.body));
+const rec=S.cards.slice().sort((a,b)=>b.updated-a.updated).slice(0,8);
+const fn=id=>{const f=S.folders.find(x=>x.id===id);return f?f.name:''};
+$('draftbox').innerHTML=(has
+?`<div class="draft" onclick="openDraft()"><div class="lb">CONTINUE · 上次编辑</div><div class="tt">${esc(d.title||'未命名')}</div><div class="sb">${esc(strip(d.body).slice(0,36)||'接着写下去吧')}</div><span class="go2">继续编辑<svg><use href="#i-arrow"/></svg></span></div>`
+:`<div class="draft" onclick="newCard()"><div class="lb">START · 上次编辑</div><div class="tt">还没有草稿</div><div class="sb">写到一半返回，它会停在这里等你</div><span class="go2">新建角色卡<svg><use href="#i-plus"/></svg></span></div>`)
++(rec.length?`<div class="rh">最近编辑<small>RECENT ${pad(rec.length)}</small></div><div class="rs">${rec.map((c,i)=>`<div class="rc" onclick="openCard('${c.id}')"><b>${pad(i+1)}</b><span>${esc(c.title||'未命名')}</span><small>${esc(fn(c.fid))}</small></div>`).join('')}</div>`:'');
+$('home').querySelector('.sec h2').innerHTML=`我的世界<small>${pad(S.folders.length)} WORLDS · ${pad(S.cards.length)} CARDS</small>`;
+const g=$('fgrid');g.innerHTML='';
+S.folders.forEach((f,i)=>{const cs=S.cards.filter(c=>c.fid===f.id).sort((a,b)=>b.updated-a.updated);
+const t=TINT[f.type]||['#d3d5db','rgba(150,150,165,.28)'];
+const lab=k=>cs[k]?`<span>${esc(cs[k].title)}</span><i>${pad(k+1)}</i>`:'<span></span>';
+const w=document.createElement('div');
+w.innerHTML=`<div class="fd"><div class="bk"></div><div class="pp p1">${lab(2)}</div><div class="pp p2">${lab(1)}</div><div class="pp p3">${lab(0)}</div><div class="fr"><svg class="edge"><path/></svg><div class="nm">${esc(f.name)}</div><div class="ct">${pad(cs.length)} ITEMS</div><div class="no">W/${pad(i+1)}</div><button class="dot" aria-label="更多"><svg class="m"><use href="#i-more"/></svg><svg class="a"><use href="#i-plus"/></svg></button></div></div><div class="ft"><span class="ty">${esc(f.type)}</span><span class="tm">${cs.length?ago(cs[0].updated):'还是空的'}</span></div>`;
+const el=w.querySelector('.fd');el.style.setProperty('--t',t[0]);el.style.setProperty('--t2',t[1]);
+el.onclick=()=>{if(el.classList.contains('open'))openFolder(f.id);else{g.querySelectorAll('.fd.open').forEach(x=>x.classList.remove('open'));el.classList.add('open')}};
+el.querySelector('.dot').onclick=e=>{e.stopPropagation();if(el.classList.contains('open')){cur.fid=f.id;newCard()}else folderMenu(f.id)};
+let tm=0;el.addEventListener('touchstart',()=>{tm=setTimeout(()=>{tm=0;openFolder(f.id)},550)},{passive:true});
+['touchend','touchmove'].forEach(v=>el.addEventListener(v,()=>clearTimeout(tm),{passive:true}));
+g.appendChild(w)});shape()}
