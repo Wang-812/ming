@@ -1,43 +1,32 @@
-/* Ming v0.2 style.css 段1 */
-:root{--bg:#f4f4f6;--card:#fff;--ink:#141417;--ink2:#6e6e76;--ink3:#a8a8af;--line:#ebebef;--dark:rgba(22,22,25,.92)}
-*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-button,input,select{font:inherit;color:inherit;background:none;border:none;outline:none}
-body{height:100vh;overflow:hidden;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"PingFang SC","Noto Sans CJK SC",sans-serif}
-body.serif #ebody,body.serif #etitle,body.serif .sc .p{font-family:"Noto Serif CJK SC","Source Han Serif SC","Songti SC",serif}
-svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
-.page{position:fixed;inset:0;overflow-y:auto;padding:0 20px 140px;animation:fade .35s ease}
-.page.hide,.edt.hide{display:none}
-@keyframes fade{from{opacity:0;transform:translateY(10px)}}
-.top{display:flex;align-items:center;justify-content:space-between;padding:calc(env(safe-area-inset-top,0px) + 38px) 0 14px}
-h1{font-size:36px;font-weight:800;letter-spacing:-.6px;line-height:1.2}
-.sub{color:var(--ink2);font-size:15px;margin:6px 0 22px}
-.ico{width:44px;height:44px;border-radius:50%;background:#e9e9ed;display:flex;align-items:center;justify-content:center;color:#3a3a41}
-.ico.sm{width:36px;height:36px}
-.ico.sm svg{width:18px;height:18px}
-.sec{display:flex;align-items:center;justify-content:space-between;margin:32px 2px 18px}
-.sec h2{font-size:20px;font-weight:700}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:30px 14px}
-.fd{position:relative;height:186px}
-.fd:before{content:"";position:absolute;left:12%;right:12%;bottom:-12px;height:24px;border-radius:50%;background:rgba(30,30,45,.2);filter:blur(12px)}
-.fd .bk{position:absolute;left:0;right:0;bottom:0;height:150px;border-radius:16px;background:linear-gradient(175deg,#fbfbfc,var(--t,#d6d7dc) 75%)}
-.fd .pp{position:absolute;left:7%;right:7%;top:50px;height:112px;border-radius:12px;padding:8px 11px;font-size:10px;font-weight:600;letter-spacing:1.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-shadow:0 -3px 12px rgba(0,0,0,.1);transition:transform .55s cubic-bezier(.2,.9,.25,1.12)}
-.fd .p1{background:linear-gradient(160deg,#2c2d33,#4a4b52);color:#cfcfd6;transform:translateY(2px)}
-.fd .p2{background:linear-gradient(160deg,#c8cbd2,#eceef2);color:#4a4a52;transform:translateY(9px)}
-.fd .p3{background:linear-gradient(160deg,#fff,#f1f2f5);color:#5a5a62;transform:translateY(16px)}
-.fd.open .p1{transform:translate(-6%,-60px) rotate(-5deg)}
-.fd.open .p2{transform:translate(4%,-46px) rotate(4deg)}
-.fd.open .p3{transform:translate(0,-30px) rotate(-1deg)}
-.fd .fr{position:absolute;left:0;right:0;bottom:0;height:118px;border-radius:16px;background:radial-gradient(120% 90% at 90% 115%,var(--t2,transparent),transparent 62%),linear-gradient(170deg,rgba(255,255,255,.86),rgba(233,235,241,.55) 58%,rgba(250,250,252,.72));-webkit-backdrop-filter:blur(14px) saturate(1.4);backdrop-filter:blur(14px) saturate(1.4)}
-.fd .edge{position:absolute;inset:0;width:100%;height:100%;stroke:rgba(255,255,255,.95);stroke-width:2}
-.fd .nm{position:absolute;left:14px;right:12px;top:30px;font-size:17px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.fd .ct{position:absolute;left:14px;top:55px;font-size:12px;color:var(--ink2);font-family:ui-monospace,monospace}
-.fd .ty{position:absolute;left:12px;bottom:12px;background:var(--ink);color:#fff;font-size:12px;padding:5px 12px;border-radius:11px}
-.fd .dot{position:absolute;right:10px;bottom:10px;width:34px;height:34px;border-radius:11px;background:rgba(255,255,255,.85);box-shadow:0 3px 10px rgba(0,0,0,.08);display:flex;align-items:center;justify-content:center;color:#3a3a41;transition:background .3s,color .3s}
-.fd .dot svg{width:18px;height:18px}
-.fd .dot .a,.fd.open .dot .m{display:none}
-.fd.open .dot .a{display:block}
-.fd.open .dot{background:var(--ink);color:#fff}
-/* 段2 主页与分类页 */
+/* Ming v0.3 app.js 段1 数据 */
+const DB={d:null,
+open(){return new Promise(r=>{try{const q=indexedDB.open('ming',1);q.onupgradeneeded=e=>e.target.result.createObjectStore('kv');q.onsuccess=e=>{DB.d=e.target.result;r()};q.onerror=()=>r()}catch(e){r()}})},
+get(k){return new Promise(r=>{if(!DB.d)return r(null);const q=DB.d.transaction('kv').objectStore('kv').get(k);q.onsuccess=()=>r(q.result);q.onerror=()=>r(null)})},
+set(k,v){return new Promise(r=>{if(!DB.d)return r();const q=DB.d.transaction('kv','readwrite').objectStore('kv').put(v,k);q.onsuccess=()=>r();q.onerror=()=>r()})}};
+let S=null;const cur={fid:null,cid:null};
+const $=id=>document.getElementById(id);
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const strip=h=>String(h||'').replace(/<[^>]*>/g,' ').replace(/&nbsp;/g,' ').replace(/\s+/g,' ').trim();
+const SEED=[['燕京折叠','星际'],['青山书院','古风'],['晚风与你','言情'],['第七教学楼','校园'],['银纱之城','西幻'],['未归类','其他']];
+const TINT={'星际':['#c6cfdc','rgba(130,160,200,.38)'],'古风':['#d0d5c7','rgba(145,165,130,.38)'],'言情':['#dccdcf','rgba(205,150,160,.34)'],'校园':['#dbd4c6','rgba(195,175,135,.34)'],'西幻':['#d1ccdc','rgba(155,145,200,.38)']};
+const TONES=[['#f3f4f6','#e4e6eb',0],['#dcdfe5','#cbced6',0],['#c0c4cc','#a9aeb8',0],['#56575e','#3c3d43',1],['#2b2c31','#18181b',1]];
+function blank(){const o={v:1,profile:{name:'Ming',sign:'记录属于你的世界'},folders:[],cards:[],draft:null,settings:{font:'sans'},lastBackup:0};
+SEED.forEach(([n,t])=>{const f={id:uid(),name:n,type:t,created:Date.now()};o.folders.push(f);
+for(let i=1;i<=5;i++)o.cards.push({id:uid(),fid:f.id,title:'空白卡片 '+i,body:'',created:Date.now(),updated:Date.now()-i*1000})});return o}
+const save=()=>DB.set('state',S);
+function toast(t){const e=$('toast');e.textContent=t;e.classList.add('show');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('show'),1800)}
+function go(p){['home','detail','me'].forEach(x=>$(x).classList.toggle('hide',x!==p));
+const k=p==='detail'?'home':p;document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.p===k));
+if(p==='home'){cur.fid=null;shape()}if(p==='me')renderMe();$(p).scrollTop=0}
+// 文件夹折角形状
+function fpath(w,h,lw,s){const r=14;return `M0 ${r}Q0 0 ${r} 0H${lw}C${lw+10} 0 ${lw+12} ${s} ${lw+22} ${s}H${w-r}Q${w} ${s} ${w} ${s+r}V${h-r}Q${w} ${h} ${w-r} ${h}H${r}Q0 ${h} 0 ${h-r}Z`}
+function shape(){document.querySelectorAll('.fd').forEach(el=>{const w=el.offsetWidth;if(!w)return;
+const b=fpath(w,150,Math.round(w*.3),12),f=fpath(w,118,Math.round(w*.42),14);
+el.querySelector('.bk').style.clipPath=`path("${b}")`;
+const fr=el.querySelector('.fr');fr.style.clipPath=`path("${f}")`;
+const s=fr.querySelector('.edge');s.setAttribute('viewBox',`0 0 ${w} 118`);s.firstChild.setAttribute('d',f)})}
+addEventListener('resize',shape);/* 段2 主页与分类页 */
 function renderHome(){const d=S.draft;
 $('draftbox').innerHTML=d&&(d.title||strip(d.body))
 ?`<div class="draft" onclick="openDraft()"><div class="lb">上次编辑</div><div class="tt">${esc(d.title||'未命名')}</div><div class="sb">${esc(strip(d.body).slice(0,48)||'接着写下去吧')}</div><span class="go2">继续编辑<svg><use href="#i-arrow"/></svg></span></div>`
@@ -66,8 +55,7 @@ const txt=strip(c.body),dt=new Date(c.updated);
 el.innerHTML=`<div class="t">${esc(c.title||'未命名')}</div><div class="meta"><span>${txt.replace(/\s/g,'').length} 字</span><span>${dt.getMonth()+1}月${dt.getDate()}日</span></div><div class="p">${esc(txt.slice(0,100)||'还是空白的，点右边的箭头进去写')}</div><button class="gobtn" aria-label="打开编辑"><svg><use href="#i-arrow"/></svg></button>`;
 el.onclick=()=>{if(el.classList.contains('up'))openCard(c.id);else{st.querySelectorAll('.sc.up').forEach(x=>x.classList.remove('up'));el.classList.add('up')}};
 el.querySelector('.gobtn').onclick=e=>{e.stopPropagation();openCard(c.id)};
-st.appendChild(el)})}
-/* 段3 我的与编辑器 */
+st.appendChild(el)})}/* 段3 我的与编辑器 */
 function renderMe(){$('mname').textContent=S.profile.name||'Ming';$('msign').textContent=S.profile.sign||'';
 $('s1').textContent=S.cards.length;$('s2').textContent=S.folders.length;
 const w=Date.now()-6048e5;$('s3').textContent=S.cards.filter(c=>c.created>w).length;
@@ -91,8 +79,7 @@ if(cur.cid)Object.assign(S.cards.find(x=>x.id===cur.cid),{title:t||'未命名',b
 else{const c={id:uid(),fid,title:t||'未命名',body:b,created:Date.now(),updated:Date.now()};S.cards.push(c);cur.cid=c.id;S.draft=null}
 await save();$('edt').classList.add('hide');toast('已保存');refresh()}
 function refresh(){renderHome();if(!$('detail').classList.contains('hide')&&cur.fid)openFolder(cur.fid)}
-function cmd(c,v){document.execCommand(c,false,v??null);$('ebody').focus()}
-/* 段4 操作与启动 */
+function cmd(c,v){document.execCommand(c,false,v===undefined?null:v);$('ebody').focus()}/* 段4 操作与启动 */
 async function newFolder(){const n=prompt('新世界的名字');if(!n||!n.trim())return;
 const t=prompt('类型（言情 / 校园 / 古风 / 西幻 / 星际 / 其他）','其他');
 S.folders.push({id:uid(),name:n.trim(),type:(t||'其他').trim(),created:Date.now()});await save();renderHome()}
