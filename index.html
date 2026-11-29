@@ -1,12 +1,298 @@
 <!DOCTYPE html>
-<html>
+<html lang="zh">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f6f6f7">
 <title>Ming</title>
-</head>
-<body style="background:#111;color:#fff;font-family:sans-serif;text-align:center;padding-top:40vh">
-<h1>Ming</h1>
-<p>通路测试成功</p>
+<style>
+/* Ming v0.1 段1 */
+:root{--bg:#f6f6f7;--card:#fff;--ink:#111114;--ink2:#6b6b72;--ink3:#a3a3aa;--line:#e9e9ec;--r:22px}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{height:100vh;overflow:hidden;background:var(--bg);color:var(--ink);font-family:-apple-system,"PingFang SC","Noto Sans CJK SC",sans-serif}
+body.serif{font-family:"Songti SC","Noto Serif CJK SC",serif}
+.page{position:fixed;inset:0;overflow-y:auto;padding:0 18px 150px;-webkit-overflow-scrolling:touch}
+.page.hide{display:none}
+.top{display:flex;align-items:center;justify-content:space-between;padding:50px 0 16px}
+.h1{font-size:33px;font-weight:800;letter-spacing:-.5px}
+.ico{width:42px;height:42px;border-radius:50%;background:#ebebed;display:flex;align-items:center;justify-content:center;font-size:17px;color:#4b4b52}
+.draft{background:linear-gradient(140deg,#edeff4,#f9fafc 55%,#e8eaf0);border-radius:var(--r);padding:20px 20px 22px;margin-bottom:28px}
+.draft .lb{font-size:11px;color:var(--ink2);letter-spacing:2.5px}
+.draft .tt{font-size:19px;font-weight:700;margin-top:9px}
+.draft .sb{font-size:13px;color:var(--ink2);margin-top:6px;line-height:1.55}
+.sec{display:flex;align-items:center;justify-content:space-between;margin:0 2px 16px}
+.sec h2{font-size:17px;font-weight:700}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.fd{position:relative;height:152px}
+.fd .cards{position:absolute;left:10px;right:10px;top:16px;height:60px}
+.fd .cards i{position:absolute;left:0;right:0;top:0;height:58px;border-radius:11px;background:#fff;border:1px solid #e6e6ea;box-shadow:0 5px 14px rgba(25,25,35,.08);transition:transform .4s cubic-bezier(.2,.9,.25,1)}
+.fd .cards i:nth-child(1){background:#f1f2f6}
+.fd .cards i:nth-child(2){background:#fafafc}
+.fd.open .cards i:nth-child(1){transform:translate(-15px,-34px) rotate(-8deg)}
+.fd.open .cards i:nth-child(2){transform:translate(0,-46px)}
+.fd.open .cards i:nth-child(3){transform:translate(15px,-34px) rotate(8deg)}
+.ftab{position:absolute;left:14px;bottom:103px;width:48px;height:13px;border-radius:7px 7px 0 0;background:#eef0f3;border:1px solid #e2e3e8;border-bottom:none}
+.fd .body{position:absolute;left:0;right:0;bottom:0;height:104px;border-radius:15px;background:linear-gradient(152deg,#fdfdfe,#e8e9ee 54%,#f4f5f8);border:1px solid #e3e4e9;box-shadow:0 7px 20px rgba(25,25,35,.1);overflow:hidden}
+.fd .nm{position:absolute;left:13px;top:13px;font-size:15px;font-weight:700}
+.fd .ct{position:absolute;left:13px;top:36px;font-size:11px;color:var(--ink2)}
+.fd .ty{position:absolute;left:13px;bottom:12px;background:#17171a;color:#fff;font-size:11px;padding:4px 11px;border-radius:9px}
+.fd .dot{position:absolute;right:11px;bottom:11px;width:30px;height:30px;border-radius:9px;background:rgba(255,255,255,.72);display:flex;align-items:center;justify-content:center;font-size:12px;color:#55555c}/* 段2 */
+.tabwrap{position:fixed;left:16px;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));display:flex;gap:11px;z-index:60}
+.tabs{flex:1;height:62px;border-radius:31px;background:rgba(17,17,19,.93);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);display:flex;align-items:center;box-shadow:0 10px 30px rgba(0,0,0,.22)}
+.tabs div{flex:1;text-align:center;color:#8a8a93;font-size:10.5px;transition:color .2s}
+.tabs div.on{color:#fff}
+.tabs div s{display:block;text-decoration:none;font-size:16px;margin-bottom:2px}
+.plus{width:62px;height:62px;border-radius:50%;background:#111113;color:#fff;display:flex;align-items:center;justify-content:center;font-size:30px;font-weight:200;box-shadow:0 10px 30px rgba(0,0,0,.28)}
+.back{display:inline-flex;align-items:center;gap:6px;margin:50px 0 4px;font-size:15px;color:var(--ink2)}
+.stack{padding-top:10px}
+.sc{background:var(--card);border:1px solid var(--line);border-radius:19px;padding:17px 18px;margin-top:-30px;box-shadow:0 -8px 22px rgba(25,25,35,.07);transition:transform .28s cubic-bezier(.2,.9,.25,1)}
+.sc:first-child{margin-top:0}
+.sc .t{font-size:16px;font-weight:700}
+.sc .p{font-size:13px;color:var(--ink2);margin-top:7px;line-height:1.5;max-height:0;overflow:hidden;transition:max-height .28s}
+.sc.up{transform:translateY(-16px)}
+.sc.up .p{max-height:80px}
+.sc .go{display:none;margin-top:12px;background:#17171a;color:#fff;border:none;border-radius:11px;padding:9px 18px;font-size:13px}
+.sc.up .go{display:inline-block}
+.edt{position:fixed;inset:0;background:#fff;display:flex;flex-direction:column;z-index:80}
+.edt.hide{display:none}
+.ebar{display:flex;align-items:center;gap:10px;padding:46px 16px 10px;border-bottom:1px solid var(--line)}
+.ebar b{flex:1}
+.ebtn{background:#111113;color:#fff;border:none;border-radius:20px;padding:9px 20px;font-size:14px}
+.ebar span{font-size:15px;color:var(--ink2)}
+#etitle{border:none;outline:none;font-size:23px;font-weight:700;padding:18px 18px 6px;font-family:inherit;width:100%}
+#ebody{flex:1;overflow-y:auto;outline:none;padding:6px 18px 24px;font-size:16px;line-height:1.85}
+#ebody:empty:before{content:"在这里写下你的角色……";color:var(--ink3)}
+.tool{display:flex;gap:8px;overflow-x:auto;padding:10px 14px calc(14px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line);background:#fafafb}
+.tool button{flex:0 0 auto;background:#fff;border:1px solid var(--line);border-radius:11px;min-width:40px;height:38px;font-size:14px;color:#2b2b31}
+.tool .c{width:30px;border-radius:50%}
+.row{display:flex;align-items:center;justify-content:space-between;background:var(--card);border-radius:16px;padding:16px 17px;margin-bottom:10px;font-size:15px}
+.row small{color:var(--ink3);font-size:13px}
+.st3{display:flex;background:var(--card);border-radius:18px;padding:18px 0;margin:4px 0 18px}
+.st3 div{flex:1;text-align:center}
+.st3 b{display:block;font-size:22px;font-weight:800}
+.st3 small{color:var(--ink2);font-size:12px}
+.banner{background:linear-gradient(110deg,#17171b,#2c2c34 60%,#191920);color:#fff;border-radius:18px;padding:18px 20px;margin-bottom:22px}
+.banner b{font-size:15px}
+.banner small{display:block;color:#a8a8b2;font-size:12px;margin-top:4px}
+.ava{width:62px;height:62px;border-radius:50%;background:#e4e4e8;display:flex;align-items:center;justify-content:center;font-size:22px;color:#8d8d96}
+</style><body>
+<div id="home" class="page">
+ <div class="top"><div class="h1">Ming</div><div class="ico" onclick="openSearch()">⌕</div></div>
+ <div id="draftbox"></div>
+ <div class="sec"><h2>我的世界</h2><div class="ico" style="width:34px;height:34px;font-size:15px" onclick="newFolder()">＋</div></div>
+ <div id="fgrid" class="grid"></div>
+</div>
+<div id="detail" class="page hide">
+ <div class="back" onclick="go('home')">‹ 返回</div>
+ <div class="top" style="padding-top:6px"><div class="h1" id="dname"></div></div>
+ <div id="dstack" class="stack"></div>
+</div>
+<div id="me" class="page hide">
+ <div class="top"><div class="ava">☺</div><div class="ico" onclick="go('set')">⚙</div></div>
+ <div class="h1" id="mname">Ming</div>
+ <div style="color:var(--ink2);font-size:14px;margin:6px 0 16px" id="msign"></div>
+ <div class="st3"><div><b id="s1">0</b><small>角色卡</small></div><div><b id="s2">0</b><small>世界</small></div><div><b id="s3">0</b><small>本周新增</small></div></div>
+ <div class="banner"><b>定期备份</b><small>设置里导出一份放网盘，换手机也不丢</small></div>
+ <div class="sec"><h2>分类统计</h2></div>
+ <div id="mstat"></div>
+</div>
+<div id="set" class="page hide">
+ <div class="back" onclick="go('me')">‹ 返回</div>
+ <div class="h1" style="margin-bottom:18px">设置</div>
+ <div class="row" onclick="editProfile()">修改名字与签名<small>›</small></div>
+ <div class="row" onclick="cycleFont()">字体<small id="fontnow">黑体</small></div>
+ <div class="row" onclick="exportJSON()">导出备份<small>JSON</small></div>
+ <div class="row" onclick="document.getElementById('imp').click()">导入备份<small>›</small></div>
+ <input id="imp" type="file" accept=".json" hidden onchange="importJSON(this)">
+ <div class="row"><span>版本</span><small>v0.1</small></div>
+</div>
+<div id="edt" class="edt hide">
+ <div class="ebar"><span onclick="closeEdt()">‹ 返回</span><b></b><select id="efd" style="border:none;font-size:13px;color:#6b6b72;background:none"></select><button class="ebtn" onclick="saveCard()">保存</button></div>
+ <input id="etitle" placeholder="标题">
+ <div id="ebody" contenteditable="true"></div>
+ <div class="tool">
+  <button onclick="cmd('bold')">B</button>
+  <button onclick="fs('5')">大</button><button onclick="fs('3')">中</button><button onclick="fs('2')">小</button>
+  <button onclick="cmd('insertUnorderedList')">•</button>
+  <button onclick="ins('———')">—</button><button onclick="ins('※')">※</button><button onclick="ins('◆')">◆</button>
+  <button class="c" style="background:#111113" onclick="col('#111113')"></button>
+  <button class="c" style="background:#8a8f98" onclick="col('#8a8f98')"></button>
+  <button class="c" style="background:#9c6b4f" onclick="col('#9c6b4f')"></button>
+  <button class="c" style="background:#4f6b9c" onclick="col('#4f6b9c')"></button>
+ </div>
+</div>
+<div class="tabwrap">
+ <div class="tabs">
+  <div class="on" onclick="go('home')"><s>⌂</s>主页</div>
+  <div onclick="alert('关系网在第二版')"><s>✧</s>关系网</div>
+  <div onclick="alert('地图在第三版')"><s>◈</s>地图</div>
+  <div onclick="go('me')"><s>☺</s>我的</div>
+ </div>
+ <div class="plus" onclick="newCard()">＋</div>
+</div>
+<script>
+/* 段3 数据 */
+const DB={d:null,open(){return new Promise(r=>{const q=indexedDB.open('ming',1);q.onupgradeneeded=e=>{e.target.result.createObjectStore('kv')};q.onsuccess=e=>{DB.d=e.target.result;r()};q.onerror=()=>r()})},
+get(k){return new Promise(r=>{if(!DB.d)return r(null);const q=DB.d.transaction('kv').objectStore('kv').get(k);q.onsuccess=()=>r(q.result);q.onerror=()=>r(null)})},
+set(k,v){return new Promise(r=>{if(!DB.d)return r();const q=DB.d.transaction('kv','readwrite').objectStore('kv').put(v,k);q.onsuccess=()=>r();q.onerror=()=>r()})}};
+let S=null,cur={fid:null,cid:null};
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const SEED=[['燕京折叠','星际'],['青山书院','古风'],['晚风与你','言情'],['第七教学楼','校园'],['银纱之城','西幻'],['未归类','其他']];
+function blank(){const o={v:1,profile:{name:'Ming',sign:'记录属于你的世界'},folders:[],cards:[],draft:null,settings:{font:'sans'},lastBackup:0};
+ SEED.forEach(([n,t])=>{const f={id:uid(),name:n,type:t,created:Date.now()};o.folders.push(f);
+ for(let i=1;i<=5;i++)o.cards.push({id:uid(),fid:f.id,title:'空白卡片 '+i,body:'',created:Date.now(),updated:Date.now()})});return o}
+async function save(){await DB.set('state',S)}
+</script><script>
+/* 段4 渲染 */
+function go(p){['home','detail','me','set'].forEach(x=>document.getElementById(x).classList.add('hide'));
+ document.getElementById(p).classList.remove('hide');
+ const t=document.querySelectorAll('.tabs div');t.forEach(x=>x.classList.remove('on'));
+ if(p==='home')t[0].classList.add('on');if(p==='me'||p==='set')t[3].classList.add('on');
+ if(p==='me')renderMe();window.scrollTo(0,0)}
+function renderHome(){
+ const d=document.getElementById('draftbox');
+ if(S.draft&&(S.draft.title||S.draft.body)){
+  d.innerHTML=`<div class="draft" onclick="openDraft()"><div class="lb">上次编辑</div>
+  <div class="tt">${esc(S.draft.title||'未命名')}</div>
+  <div class="sb">${esc(strip(S.draft.body).slice(0,54)||'继续写下去')}</div></div>`;
+ }else{
+  d.innerHTML=`<div class="draft"><div class="lb">上次编辑</div>
+  <div class="tt">还没有草稿</div>
+  <div class="sb">点右下角的加号新建一张角色卡，写到一半退出会存在这里</div></div>`;
+ }
+ const g=document.getElementById('fgrid');g.innerHTML='';
+ S.folders.forEach(f=>{
+  const n=S.cards.filter(c=>c.fid===f.id).length;
+  const el=document.createElement('div');el.className='fd';
+  el.innerHTML=`<div class="cards"><i></i><i></i><i></i></div><div class="ftab"></div>
+  <div class="body"><div class="nm">${esc(f.name)}</div><div class="ct">${n} 张</div>
+  <div class="ty">${esc(f.type)}</div><div class="dot">⋯</div></div>`;
+  el.onclick=e=>{e.stopPropagation();
+   if(el.classList.contains('open')){openFolder(f.id)}
+   else{document.querySelectorAll('.fd').forEach(x=>x.classList.remove('open'));el.classList.add('open')}};
+  let tm=null;
+  el.addEventListener('touchstart',()=>{tm=setTimeout(()=>{tm=null;openFolder(f.id)},520)});
+  el.addEventListener('touchend',()=>{if(tm)clearTimeout(tm)});
+  el.querySelector('.dot').onclick=e=>{e.stopPropagation();folderMenu(f.id)};
+  g.appendChild(el)})}
+function openFolder(id){cur.fid=id;const f=S.folders.find(x=>x.id===id);
+ document.getElementById('dname').textContent=f.name;
+ const st=document.getElementById('dstack');st.innerHTML='';
+ const list=S.cards.filter(c=>c.fid===id).sort((a,b)=>b.updated-a.updated);
+ if(!list.length)st.innerHTML='<div style="color:var(--ink3);font-size:14px;padding:30px 4px">这里还没有卡片，点右下角加号新建</div>';
+ list.forEach(c=>{const el=document.createElement('div');el.className='sc';
+  el.innerHTML=`<div class="t">${esc(c.title||'未命名')}</div>
+  <div class="p">${esc(strip(c.body).slice(0,90)||'（空白）')}</div>
+  <button class="go">打开编辑</button>`;
+  el.onclick=e=>{e.stopPropagation();
+   if(el.classList.contains('up')){openCard(c.id)}
+   else{st.querySelectorAll('.sc').forEach(x=>x.classList.remove('up'));el.classList.add('up')}};
+  st.appendChild(el)});
+ go('detail')}
+function renderMe(){
+ document.getElementById('mname').textContent=S.profile.name;
+ document.getElementById('msign').textContent=S.profile.sign;
+ document.getElementById('s1').textContent=S.cards.length;
+ document.getElementById('s2').textContent=S.folders.length;
+ const w=Date.now()-6048e5;
+ document.getElementById('s3').textContent=S.cards.filter(c=>c.created>w).length;
+ const m={};S.folders.forEach(f=>{const n=S.cards.filter(c=>c.fid===f.id).length;m[f.type]=(m[f.type]||0)+n});
+ document.getElementById('mstat').innerHTML=Object.keys(m).map(k=>
+  `<div class="row"><span>${esc(k)}</span><small>${m[k]} 张</small></div>`).join('')}
+const esc=s=>(s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const strip=h=>(h||'').replace(/<[^>]*>/g,' ').replace(/\s+/g,' ').trim();
+    </script><script>
+/* 段5 操作 */
+function newCard(){cur.cid=null;
+ const sel=document.getElementById('efd');
+ sel.innerHTML=S.folders.map(f=>`<option value="${f.id}">${esc(f.name)}</option>`).join('');
+ sel.value=cur.fid||S.folders[0].id;
+ document.getElementById('etitle').value='';
+ document.getElementById('ebody').innerHTML='';
+ document.getElementById('edt').classList.remove('hide')}
+function openCard(id){const c=S.cards.find(x=>x.id===id);cur.cid=id;
+ const sel=document.getElementById('efd');
+ sel.innerHTML=S.folders.map(f=>`<option value="${f.id}">${esc(f.name)}</option>`).join('');
+ sel.value=c.fid;
+ document.getElementById('etitle').value=c.title;
+ document.getElementById('ebody').innerHTML=c.body;
+ document.getElementById('edt').classList.remove('hide')}
+function openDraft(){cur.cid=null;
+ const sel=document.getElementById('efd');
+ sel.innerHTML=S.folders.map(f=>`<option value="${f.id}">${esc(f.name)}</option>`).join('');
+ sel.value=S.draft.fid||S.folders[0].id;
+ document.getElementById('etitle').value=S.draft.title||'';
+ document.getElementById('ebody').innerHTML=S.draft.body||'';
+ document.getElementById('edt').classList.remove('hide')}
+async function closeEdt(){
+ const t=document.getElementById('etitle').value.trim();
+ const b=document.getElementById('ebody').innerHTML.trim();
+ if(!cur.cid&&(t||strip(b))){S.draft={fid:document.getElementById('efd').value,title:t,body:b}}
+ document.getElementById('edt').classList.add('hide');
+ await save();renderHome()}
+async function saveCard(){
+ const t=document.getElementById('etitle').value.trim();
+ const b=document.getElementById('ebody').innerHTML.trim();
+ const fid=document.getElementById('efd').value;
+ if(!t&&!strip(b)){alert('还是空的');return}
+ if(cur.cid){const c=S.cards.find(x=>x.id===cur.cid);
+  c.title=t;c.body=b;c.fid=fid;c.updated=Date.now()}
+ else{S.cards.push({id:uid(),fid:fid,title:t||'未命名',body:b,created:Date.now(),updated:Date.now()});S.draft=null}
+ await save();
+ document.getElementById('edt').classList.add('hide');
+ if(!document.getElementById('detail').classList.contains('hide')&&cur.fid)openFolder(cur.fid);
+ renderHome()}
+function cmd(c){document.execCommand(c,false,null);document.getElementById('ebody').focus()}
+function fs(n){document.execCommand('fontSize',false,n);document.getElementById('ebody').focus()}
+function col(c){document.execCommand('foreColor',false,c);document.getElementById('ebody').focus()}
+function ins(s){document.execCommand('insertText',false,s);document.getElementById('ebody').focus()}
+async function newFolder(){const n=prompt('世界的名字');if(!n)return;
+ const t=prompt('类型（言情/校园/古风/西幻/星际/其他）','其他')||'其他';
+ S.folders.push({id:uid(),name:n.trim(),type:t.trim(),created:Date.now()});await save();renderHome()}
+async function folderMenu(id){const f=S.folders.find(x=>x.id===id);
+ const a=prompt('输入 1 改名，2 改类型，3 删除（卡片一并删除）\n当前：'+f.name+' / '+f.type);
+ if(a==='1'){const n=prompt('新名字',f.name);if(n)f.name=n.trim()}
+ else if(a==='2'){const t=prompt('新类型',f.type);if(t)f.type=t.trim()}
+ else if(a==='3'){if(!confirm('确定删除「'+f.name+'」和里面的卡片？'))return;
+  S.cards=S.cards.filter(c=>c.fid!==id);S.folders=S.folders.filter(x=>x.id!==id)}
+ else return;
+ await save();renderHome()}
+function openSearch(){const q=prompt('搜索标题或正文');if(!q)return;
+ const r=S.cards.filter(c=>(c.title+strip(c.body)).toLowerCase().includes(q.toLowerCase()));
+ if(!r.length){alert('没找到');return}
+ const st=document.getElementById('dstack');st.innerHTML='';
+ document.getElementById('dname').textContent='搜索：'+q;cur.fid=null;
+ r.forEach(c=>{const el=document.createElement('div');el.className='sc';
+  el.innerHTML=`<div class="t">${esc(c.title)}</div><div class="p">${esc(strip(c.body).slice(0,90))}</div><button class="go">打开编辑</button>`;
+  el.onclick=e=>{e.stopPropagation();if(el.classList.contains('up'))openCard(c.id);
+   else{st.querySelectorAll('.sc').forEach(x=>x.classList.remove('up'));el.classList.add('up')}};
+  st.appendChild(el)});go('detail')}
+async function editProfile(){const n=prompt('名字',S.profile.name);if(n!==null)S.profile.name=n.trim()||'Ming';
+ const g=prompt('签名',S.profile.sign);if(g!==null)S.profile.sign=g.trim();
+ await save();renderMe()}
+async function cycleFont(){S.settings.font=S.settings.font==='sans'?'serif':'sans';
+ applyFont();await save()}
+function applyFont(){const f=S.settings.font==='serif';
+ document.body.classList.toggle('serif',f);
+ document.getElementById('fontnow').textContent=f?'宋体':'黑体'}
+function exportJSON(){const s=JSON.stringify(S);
+ const a=document.createElement('a');
+ a.href=URL.createObjectURL(new Blob([s],{type:'application/json'}));
+ a.download='ming-'+new Date().toISOString().slice(0,10)+'.json';a.click();
+ S.lastBackup=Date.now();save()}
+function importJSON(el){const f=el.files[0];if(!f)return;
+ const r=new FileReader();
+ r.onload=async()=>{try{const o=JSON.parse(r.result);
+  if(!o.folders||!o.cards)throw 0;
+  if(!confirm('导入会覆盖现在的全部内容，继续？'))return;
+  S=o;if(!S.settings)S.settings={font:'sans'};
+  await save();applyFont();renderHome();renderMe();alert('导入完成')}
+  catch(e){alert('文件不对，导入失败')}};
+ r.readAsText(f);el.value=''}
+(async function(){await DB.open();S=await DB.get('state');
+ if(!S){S=blank();await save()}
+ if(!S.settings)S.settings={font:'sans'};
+ applyFont();renderHome();go('home')})();
+</script>
 </body>
 </html>
