@@ -110,3 +110,37 @@ document.addEventListener('click',e=>{if(!e.target.closest('.fd'))document.query
 document.querySelector('.tool').addEventListener('mousedown',e=>e.preventDefault());
 (async()=>{await DB.open();S=await DB.get('state');if(!S){S=blank();await save()}
 fix();applyFont();renderHome();go('home');if(!DB.d)toast('这个浏览器存不了数据，换 Chrome 试试')})();
+/* 段5 v0.4 新版主页，覆盖前面同名函数 */
+function pad(n){return String(n).padStart(2,'0')}
+function ago(t){const d=Math.floor((Date.now()-t)/864e5);return d<1?'今天更新':d<30?d+' 天前':Math.floor(d/30)+' 个月前'}
+function fpath(w,h,lw,s){const r=16;return `M0 ${r}Q0 0 ${r} 0H${lw}C${lw+14} 0 ${lw+8} ${s} ${lw+26} ${s}H${w-r}Q${w} ${s} ${w} ${s+r}V${h-r}Q${w} ${h} ${w-r} ${h}H${r}Q0 ${h} 0 ${h-r}Z`}
+function shape(){document.querySelectorAll('.fd').forEach(el=>{const w=el.offsetWidth;if(!w)return;
+const f=fpath(w,100,Math.round(w*.4),14),fr=el.querySelector('.fr');fr.style.clipPath=`path("${f}")`;
+const s=fr.querySelector('.edge');s.setAttribute('viewBox',`0 0 ${w} 100`);s.firstChild.setAttribute('d',f)})}
+function renderHome(){const d=S.draft;
+$('draftbox').innerHTML=d&&(d.title||strip(d.body))
+?`<div class="draft" onclick="openDraft()"><div class="lb">上次编辑</div><div class="tt">${esc(d.title||'未命名')}</div><div class="sb">${esc(strip(d.body).slice(0,40)||'接着写下去吧')}</div><span class="go2">继续编辑<svg><use href="#i-arrow"/></svg></span></div>`
+:`<div class="draft"><div class="lb">上次编辑</div><div class="tt">还没有草稿</div><div class="sb">写到一半返回，它会停在这里等你</div></div>`;
+$('home').querySelector('.sec h2').innerHTML=`我的世界<small>${pad(S.folders.length)} WORLDS · ${pad(S.cards.length)} CARDS</small>`;
+const g=$('fgrid');g.innerHTML='';
+S.folders.forEach((f,i)=>{const cs=S.cards.filter(c=>c.fid===f.id).sort((a,b)=>b.updated-a.updated);
+const t=TINT[f.type]||['#d9dbe0','rgba(150,150,165,.28)'],lab=k=>cs[k]?esc(cs[k].title):'';
+const w=document.createElement('div');w.className='fw';
+w.innerHTML=`<div class="fd"><div class="bk"></div><div class="pp p1">${lab(2)}</div><div class="pp p2">${lab(1)}</div><div class="pp p3">${lab(0)}</div><div class="fr"><svg class="edge"><path/></svg><div class="nm">${esc(f.name)}</div><div class="ct">${pad(cs.length)} ITEMS</div><div class="no">W/${pad(i+1)}</div><button class="dot" aria-label="更多"><svg class="m"><use href="#i-more"/></svg><svg class="a"><use href="#i-plus"/></svg></button></div></div><div class="ft"><span class="ty">${esc(f.type)}</span><span class="tm">${cs.length?ago(cs[0].updated):'还是空的'}</span></div>`;
+const el=w.querySelector('.fd');el.style.setProperty('--t',t[0]);el.style.setProperty('--t2',t[1]);
+el.onclick=()=>{if(el.classList.contains('open'))openFolder(f.id);else{g.querySelectorAll('.fd.open').forEach(x=>x.classList.remove('open'));el.classList.add('open')}};
+el.querySelector('.dot').onclick=e=>{e.stopPropagation();if(el.classList.contains('open')){cur.fid=f.id;newCard()}else folderMenu(f.id)};
+let tm=0;el.addEventListener('touchstart',()=>{tm=setTimeout(()=>{tm=0;openFolder(f.id)},550)},{passive:true});
+['touchend','touchmove'].forEach(v=>el.addEventListener(v,()=>clearTimeout(tm),{passive:true}));
+g.appendChild(w)});shape()}/* 段6 v0.4 分类页卡片，覆盖前面同名函数 */
+function drawStack(list,msg){const st=$('dstack');st.innerHTML='';
+if(!list.length){st.innerHTML=`<div class="empty">${msg}</div>`;return}
+const n=list.length;
+list.forEach((c,i)=>{const t=TONES[n<2?0:Math.round(i/(n-1)*(TONES.length-1))];
+const el=document.createElement('div');el.className='sc'+(t[2]?' dk':'');
+el.style.background=`linear-gradient(165deg,${t[0]},${t[1]})`;el.style.color=t[2]?'#f3f3f5':'#141417';
+const txt=strip(c.body),dt=new Date(c.updated);
+el.innerHTML=`<div class="nb"><b>${pad(i+1)}</b><small>CARD_${pad(i+1)}</small></div><div class="t">${esc(c.title||'未命名')}</div><div class="meta"><span>${txt.replace(/\s/g,'').length} 字</span><span>${dt.getMonth()+1}.${dt.getDate()}</span></div><div class="p">${esc(txt.slice(0,90)||'还是空白的，点箭头进去写')}</div><button class="gobtn" aria-label="打开编辑"><svg><use href="#i-arrow"/></svg></button>`;
+el.onclick=()=>{if(el.classList.contains('up'))openCard(c.id);else{st.querySelectorAll('.sc.up').forEach(x=>x.classList.remove('up'));el.classList.add('up')}};
+el.querySelector('.gobtn').onclick=e=>{e.stopPropagation();openCard(c.id)};
+st.appendChild(el)})}
