@@ -37,3 +37,33 @@ h1{font-size:36px;font-weight:800;letter-spacing:-.6px;line-height:1.2}
 .fd .dot .a,.fd.open .dot .m{display:none}
 .fd.open .dot .a{display:block}
 .fd.open .dot{background:var(--ink);color:#fff}
+/* 段2 主页与分类页 */
+function renderHome(){const d=S.draft;
+$('draftbox').innerHTML=d&&(d.title||strip(d.body))
+?`<div class="draft" onclick="openDraft()"><div class="lb">上次编辑</div><div class="tt">${esc(d.title||'未命名')}</div><div class="sb">${esc(strip(d.body).slice(0,48)||'接着写下去吧')}</div><span class="go2">继续编辑<svg><use href="#i-arrow"/></svg></span></div>`
+:`<div class="draft"><div class="lb">上次编辑</div><div class="tt">还没有草稿</div><div class="sb">点右下角加号新建角色卡，写到一半返回，它会停在这里等你</div></div>`;
+const g=$('fgrid');g.innerHTML='';
+S.folders.forEach(f=>{const cs=S.cards.filter(c=>c.fid===f.id).sort((a,b)=>b.updated-a.updated);
+const t=TINT[f.type]||['#d6d7dc','rgba(150,150,165,.3)'];const lab=i=>cs[i]?esc(cs[i].title):'';
+const el=document.createElement('div');el.className='fd';el.style.setProperty('--t',t[0]);el.style.setProperty('--t2',t[1]);
+el.innerHTML=`<div class="bk"></div><div class="pp p1">${lab(2)}</div><div class="pp p2">${lab(1)}</div><div class="pp p3">${lab(0)}</div><div class="fr"><svg class="edge"><path/></svg><div class="nm">${esc(f.name)}</div><div class="ct">${cs.length} 张</div><div class="ty">${esc(f.type)}</div><button class="dot" aria-label="更多"><svg class="m"><use href="#i-more"/></svg><svg class="a"><use href="#i-plus"/></svg></button></div>`;
+el.onclick=()=>{if(el.classList.contains('open'))openFolder(f.id);else{g.querySelectorAll('.fd.open').forEach(x=>x.classList.remove('open'));el.classList.add('open')}};
+el.querySelector('.dot').onclick=e=>{e.stopPropagation();if(el.classList.contains('open')){cur.fid=f.id;newCard()}else folderMenu(f.id)};
+let tm=0;el.addEventListener('touchstart',()=>{tm=setTimeout(()=>{tm=0;openFolder(f.id)},550)},{passive:true});
+['touchend','touchmove'].forEach(v=>el.addEventListener(v,()=>clearTimeout(tm),{passive:true}));
+g.appendChild(el)});shape()}
+function openFolder(id){const f=S.folders.find(x=>x.id===id);if(!f)return;
+const list=S.cards.filter(c=>c.fid===id).sort((a,b)=>b.updated-a.updated);
+$('dname').textContent=f.name;$('dsub').textContent=`${f.type} · ${list.length} 张角色卡`;
+drawStack(list,'这个世界还没有角色，点右下角加号新建');go('detail');cur.fid=id}
+function drawStack(list,msg){const st=$('dstack');st.innerHTML='';
+if(!list.length){st.innerHTML=`<div class="empty">${msg}</div>`;return}
+const n=list.length;
+list.forEach((c,i)=>{const t=TONES[n<2?0:Math.round(i/(n-1)*(TONES.length-1))];
+const el=document.createElement('div');el.className='sc'+(t[2]?' dk':'');
+el.style.background=`linear-gradient(165deg,${t[0]},${t[1]})`;el.style.color=t[2]?'#f3f3f5':'#141417';
+const txt=strip(c.body),dt=new Date(c.updated);
+el.innerHTML=`<div class="t">${esc(c.title||'未命名')}</div><div class="meta"><span>${txt.replace(/\s/g,'').length} 字</span><span>${dt.getMonth()+1}月${dt.getDate()}日</span></div><div class="p">${esc(txt.slice(0,100)||'还是空白的，点右边的箭头进去写')}</div><button class="gobtn" aria-label="打开编辑"><svg><use href="#i-arrow"/></svg></button>`;
+el.onclick=()=>{if(el.classList.contains('up'))openCard(c.id);else{st.querySelectorAll('.sc.up').forEach(x=>x.classList.remove('up'));el.classList.add('up')}};
+el.querySelector('.gobtn').onclick=e=>{e.stopPropagation();openCard(c.id)};
+st.appendChild(el)})}
